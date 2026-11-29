@@ -5,8 +5,9 @@ import { expect, type APIRequestContext, type APIResponse } from '@playwright/te
 
 const API = process.env.API_URL ?? 'http://localhost:8000'
 
-// Published demo account from app/demo_data.py (local test data only).
-const LIBRARIAN = { email: 'librarian@library.dev', password: 'library12345' }
+// Published demo accounts from app/demo_data.py (local test data only).
+export const LIBRARIAN = { email: 'librarian@library.dev', password: 'library12345' }
+export const ADMIN = { email: 'admin@library.dev', password: LIBRARIAN.password }
 // Password given to the members that the tests create.
 const TEST_PASSWORD = 'uc-test-member-1'
 
@@ -31,6 +32,15 @@ export interface Loan {
   returned_at: string | null
   status: 'active' | 'returned' | 'overdue'
   renewals: number
+}
+
+export interface Fine {
+  id: number
+  loan_id: number
+  amount: string
+  reason: string
+  status: 'pending' | 'paid' | 'waived'
+  paid_at: string | null
 }
 
 export interface Reservation {
@@ -170,6 +180,28 @@ export class LibraryApi {
       headers: this.auth(member.token),
     })
     return (await this.json<{ items: Reservation[] }>(response, 'list reservations')).items
+  }
+
+  async finesOf(member: TestMember): Promise<Fine[]> {
+    const response = await this.request.get(`${API}/api/v1/fines?size=100`, {
+      headers: this.auth(member.token),
+    })
+    return (await this.json<{ items: Fine[] }>(response, 'list fines')).items
+  }
+
+  async payFine(fine: Fine): Promise<Fine> {
+    const response = await this.request.post(`${API}/api/v1/fines/${fine.id}/pay`, {
+      headers: await this.asStaff(),
+    })
+    return this.json<Fine>(response, `pay fine ${fine.id}`)
+  }
+
+  /** The HTTP status when a member tries to pay a fine, which only staff may do. */
+  async payFineStatusAs(member: TestMember, fine: Fine): Promise<number> {
+    const response = await this.request.post(`${API}/api/v1/fines/${fine.id}/pay`, {
+      headers: this.auth(member.token),
+    })
+    return response.status()
   }
 
   async availableCopies(book: TestBook): Promise<number> {

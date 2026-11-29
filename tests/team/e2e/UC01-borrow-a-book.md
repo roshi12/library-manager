@@ -9,7 +9,7 @@ does not fit a library system. **The team still has to confirm this replacement.
 | Goal | Borrow a book and find the loan saved afterwards |
 | Preconditions | The system is running with demo data. The member has an account. The title exists with a copy. |
 | Trigger | The member opens a book and chooses **Pedir préstamo** |
-| Business rules | BR1: at most 5 active loans. BR2: the account is active and the membership has not expired. BR3: the first member in the reservation queue has priority. BR4: borrowing marks the copy as on loan and sets the due date 14 days ahead. A member with overdue loans or unpaid fines is also refused. |
+| Business rules | BR1: at most 5 active loans. BR2: the account is active and the membership has not expired. BR5: the first member in the reservation queue has priority. BR6: borrowing marks the copy as on loan and sets the due date 14 days ahead. A member with overdue loans or unpaid fines is also refused. |
 
 ## Main flow
 
