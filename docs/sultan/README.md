@@ -76,3 +76,7 @@ Codex helped guide the assignment by interpreting the brief, mapping the circula
 - [k6 comparison](evidence/performance/comparison.csv). All four review trials passed, with p95 15.852–19.798 ms and zero unexpected failures. The previous runs are under `evidence/performance/initial/`.
 - Both pre-commit recovery checks passed. The concurrent borrow test persisted exactly one loan for the one available copy.
 - Recommendation for circulation: hold because of LM-SQ-01 and LM-SQ-02. See [review record](review.md), [traceability](traceability.csv) and [release criteria](release-criteria.md).
+
+## Team handoff
+
+Use [Sultan’s completion handoff](completion.md) and the [two major defect analyses](defect-analysis.md) in the shared report. The fault analyses include five whys, fishbones, source and run evidence, corrective actions, and retest criteria. Use [traceability](traceability.csv) to reconcile the team FR IDs when Roshan shares the exact project log.
