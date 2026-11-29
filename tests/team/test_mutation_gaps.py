@@ -224,8 +224,8 @@ async def test_membership_that_expires_tomorrow_can_reserve():
     )
     service.reservations.get_pending_for_member.return_value = None
     service.reservations.count_pending_for_member.return_value = 0
-    service.reservations.get_detailed.side_effect = (
-        lambda _id: service.reservations.add.await_args.args[0]
+    service.reservations.get_detailed.side_effect = lambda _id: (
+        service.reservations.add.await_args.args[0]
     )
 
     created = await service.create_reservation(member_id=new_id(MEMBER), book_id=BOOK_ID)

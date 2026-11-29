@@ -7,9 +7,8 @@ Each operator replaces one whole statement with ``pass``:
 * SkipCommit        - a change is never saved
 """
 
-from parso.python.tree import Keyword
-
 from cosmic_ray.operators.operator import Example, Operator
+from parso.python.tree import Keyword
 
 
 class _ReplaceStatementWithPass(Operator):

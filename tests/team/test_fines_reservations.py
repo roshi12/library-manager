@@ -78,9 +78,7 @@ async def test_unknown_fine_is_reported_as_not_found(fines):
 async def test_list_fines_passes_the_filters(fines):
     fines.fines.list_paginated.return_value = ([], 0)
 
-    result = await fines.list_fines(
-        offset=10, limit=5, member_id=MEMBER_ID, status=FineStatus.PAID
-    )
+    result = await fines.list_fines(offset=10, limit=5, member_id=MEMBER_ID, status=FineStatus.PAID)
 
     assert result == ([], 0)
     fines.fines.list_paginated.assert_awaited_once_with(
@@ -158,8 +156,8 @@ def stored_reservation(
 
 def return_the_added_reservation(service: ReservationService) -> None:
     """After saving, the service reloads the reservation: hand back the added one."""
-    service.reservations.get_detailed.side_effect = (
-        lambda _id: service.reservations.add.await_args.args[0]
+    service.reservations.get_detailed.side_effect = lambda _id: (
+        service.reservations.add.await_args.args[0]
     )
 
 
@@ -223,9 +221,7 @@ async def test_unknown_member_cannot_reserve(reservations):
     ],
     ids=["FF-", "FTF", "FTT", "TF-", "TTF", "TTT"],
 )
-async def test_only_an_active_membership_can_reserve(
-    reservations, is_active, expires_in, allowed
-):
+async def test_only_an_active_membership_can_reserve(reservations, is_active, expires_in, allowed):
     expires_at = None if expires_in is None else day(expires_in)
     reservations.members.get.return_value = Member(
         id=MEMBER_ID, is_active=is_active, membership_expires_at=expires_at

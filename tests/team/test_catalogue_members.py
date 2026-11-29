@@ -117,9 +117,7 @@ async def test_public_registration_always_creates_a_plain_member(auth):
 
     await auth.register(data)
 
-    auth.member_service.create_member.assert_awaited_once_with(
-        data, forced_role=MemberRole.MEMBER
-    )
+    auth.member_service.create_member.assert_awaited_once_with(data, forced_role=MemberRole.MEMBER)
 
 
 async def test_correct_credentials_are_accepted(auth, password_hash):
@@ -353,9 +351,7 @@ def new_branch(**changes) -> BranchCreate:
 async def test_list_branches(branches):
     branches.branches.list_paginated.return_value = ([], 0)
 
-    result = await branches.list_branches(
-        offset=1, limit=2, q="n", city="Bogota", is_active=True
-    )
+    result = await branches.list_branches(offset=1, limit=2, q="n", city="Bogota", is_active=True)
 
     assert result == ([], 0)
     branches.branches.list_paginated.assert_awaited_once_with(
