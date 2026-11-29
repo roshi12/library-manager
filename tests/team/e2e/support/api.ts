@@ -112,6 +112,29 @@ export class LibraryApi {
     }
   }
 
+  /** A new librarian account. Only the administrator manages staff accounts (ADR 0004). */
+  async createLibrarian(): Promise<TestMember> {
+    const suffix = uniqueSuffix()
+    const email = `e2e-staff-${suffix}@library.dev`
+    const adminToken = await this.login(ADMIN.email, ADMIN.password)
+    const response = await this.request.post(`${API}/api/v1/members`, {
+      headers: this.auth(adminToken),
+      data: {
+        email,
+        full_name: `E2E Librarian ${suffix}`,
+        password: TEST_PASSWORD,
+        role: 'librarian',
+      },
+    })
+    const librarian = await this.json<{ id: number }>(response, 'create a librarian')
+    return {
+      id: librarian.id,
+      email,
+      password: TEST_PASSWORD,
+      token: await this.login(email, TEST_PASSWORD),
+    }
+  }
+
   /** A new title with exactly one copy. */
   async createBookWithOneCopy(): Promise<TestBook> {
     const suffix = uniqueSuffix()
