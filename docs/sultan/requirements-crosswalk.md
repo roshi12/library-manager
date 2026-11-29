@@ -1,15 +1,26 @@
 # Team requirements crosswalk
 
-Application evidence remains tied to `df9d9c8`. The team identifiers below were checked separately against the subsequently published repository refs.
+The exact wording comes from section 1 of the 29 November Library Manager SQE Project Log. The log marks FR1–FR13 as draft for team approval. Sultan’s runs used application commit `df9d9c8`. Team-reported evidence is identified separately.
 
-## Verified functional requirement IDs
-
-| Team ID | Requirement in repository | Sultan’s evidence | Team source |
+| Team ID | Draft requirement: the system shall… | Test or owner | Evidence and limits |
 | --- | --- | --- | --- |
-| FR12 | A member can return their own loan. Another member is denied. A librarian or administrator can return a member’s loan. | CIR-R03 and `test_return_decision_matrix` cover the owner, another member, and librarian over real PostgreSQL. UC04-M covers owner return and UC04-A2 covers librarian return. The administrator has a route-level test in Roshan’s suite. | [FR12 source at 12ba4c5](https://github.com/roshi12/library-manager/blob/12ba4c5ce066612abd3ade54384f1845796b35f9/tests/team/test_return_access.py) |
-| FR13 | My Loans, My Reservations, and My Account show only the signed-in user’s records, including for staff. | Sultan’s UC03 and UC04 runs do not exercise staff filtering across these pages. Roshan reported that all three dedicated cases, FR13-1 through FR13-3, fail for a librarian while DEF-003 is open. | [FR13 source at c2a8965](https://github.com/roshi12/library-manager/blob/c2a896569a6e7fd258f32ec826bbdec7e9aad61f/tests/team/e2e/fr13-personal-pages.spec.ts) · [Roshan’s test result on DEF-003](https://github.com/roshi12/library-manager/issues/3#issuecomment-7255260200) |
+| FR1 | after signing in from a book page, return the visitor to that page | CIR-B01 · UC03-A1 | Failed on Sultan’s baseline. The guest went to the catalogue. Roshan’s log reports a pass on the separate DEF-005 fix branch. |
+| FR2 | when an eligible member borrows a title with an available copy, save an active loan due 14 days later and mark the copy on loan | CIR-B01 · UC03-M/A2 · live HTTP readback | Active loan and copy state passed. Sultan checked that the saved due date survived readback. Roshan’s UC01-M verifies the 14-day interval. |
+| FR3 | refuse a loan, saving nothing, when the member has 5 active loans, an overdue loan or an unpaid fine | CIR-B02 · active-loan boundary and borrow rules · UC03-E1/E2 | Mixed. The cap, unpaid fine, and past-due ACTIVE cases passed. A persisted OVERDUE loan still allowed a write (LM-SQ-01). |
+| FR4 | refuse a loan to a deactivated account or an expired membership; a membership is valid on its expiry date | CIR-B02 · test_membership_boundary | Expiry before, on, and after today passed. The deactivated-account refusal is in the team white-box evidence. |
+| FR5 | while members are waiting for a title, let only the first in the queue borrow it and mark that reservation fulfilled | CIR-B03 · test_borrow_business_rules | Owner and another member each exercised with one waiting entry. Fulfillment passed. Ordering among multiple waiting members was outside these cases. |
+| FR6 | when no copy is available, refuse the loan and let an active member join the waiting queue | CIR-B03 · test_borrow_business_rules[no_copy] | Borrow refusal and unchanged state passed. Roshan’s UC01-A2 covers joining the queue. |
+| FR7 | record the return of an open loan (return date, loan returned, copy available) and refuse a second return | CIR-R01 and CIR-R03 · UC04-M/E1 · live HTTP readback | Passed. Return date and state persisted, the copy became available, and a second return failed without another write. |
+| FR8 | create one pending fine of 0.50 per day overdue for a late return, and none for a return on or before the due date | CIR-R02 · test_return_fine_boundary · UC04-A1 | Amount, one-fine limit, and no fine on or before the due date passed. Roshan’s UC02-M checks that the fine starts pending. |
+| FR9 | on return, hold the title for the first waiting member for 3 days; an expired hold loses its priority | CIR-R04 · test_single_copy_retry_and_staff_return | Setting three-day expiry passed. The team log lists separate expiration tests. Sultan’s run did not test priority after expiry. |
+| FR10 | let staff mark a pending fine paid with the payment date; a fine that is not pending cannot be paid or waived | Roshan · UC02-M and UC02-E2 | The project log reports passing payment and already-paid refusal scenarios. It lists a team white-box test of the pending-only state transition. |
+| FR11 | let only an administrator waive a fine, and not let a member pay one | Roshan · UC02-A3, UC02-E3, UC02-E4 | The log reports passing scenarios for admin waiver, member payment denial, and librarian waiver denial. |
+| FR12 | let a member return their own loan but not another member's; staff may return any loan | CIR-R03 · test_return_decision_matrix · UC04-M/A2 | Owner, another member, and librarian passed against PostgreSQL. Roshan’s route-level tests also cover admin. |
+| FR13 | show only the signed-in user's own records on My loans, My reservations and My account | Roshan · FR13-1 through FR13-3 | The project log records all three personal-page tests failing for a librarian (DEF-003). |
 
-FR1–FR11 were unavailable in the published branch contents and issue or pull request descriptions. The available GitHub credential cannot read Projects. The corresponding cells in [Sultan’s traceability matrix](traceability.csv) remain open until the exact numbered requirements are available.
+Sultan’s evidence: [API run](evidence/review/api/pytest.txt), [live HTTP and PostgreSQL readback](evidence/review/api/live-http.json), [browser report](evidence/review/browser/playwright-report/index.html). Team references: [FR12 route tests](https://github.com/roshi12/library-manager/blob/12ba4c5ce066612abd3ade54384f1845796b35f9/tests/team/test_return_access.py), [FR13 results](https://github.com/roshi12/library-manager/issues/3#issuecomment-7255260200).
+
+Replay, recovery, and performance remain traceable through CIR-B04, CIR-X01, and CIR-X02. The draft assigns no dedicated FR ID to those criteria.
 
 ## Business rule references verified in team use cases
 

@@ -79,4 +79,4 @@ Codex helped guide the assignment by interpreting the brief, mapping the circula
 
 ## Team handoff
 
-Use [Sultan’s completion handoff](completion.md) and the [two major defect analyses](defect-analysis.md) in the shared report. The fault analyses include five whys, fishbones, source and run evidence, corrective actions, and retest criteria. Use [traceability](traceability.csv) and the [team requirements crosswalk](requirements-crosswalk.md) for the verified FR12 and FR13 references and the remaining mapping status.
+Use [Sultan’s completion handoff](completion.md) and the [two major defect analyses](defect-analysis.md) in the shared report. The fault analyses include five whys, fishbones, source and run evidence, corrective actions, and retest criteria. Use [traceability](traceability.csv) and the [team requirements crosswalk](requirements-crosswalk.md) for all thirteen draft requirements and the distinction between Sultan’s evidence and the team’s evidence.

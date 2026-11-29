@@ -12,7 +12,7 @@
 
 ## Shared-project integration
 
-- Import the local traceability rows into the team matrix. The repository confirms FR12 and FR13. FR12 is linked to circulation evidence and FR13 is recorded as a separate staff personal-page test. The exact FR1–FR11 definitions remain pending. [Traceability matrix](traceability.csv) · [Team crosswalk](requirements-crosswalk.md)
+- Import the local traceability rows into the team matrix. The project log supplies all thirteen draft requirements. The crosswalk records Sultan’s observed results and identifies the team’s fine settlement and staff personal-page evidence. [Traceability matrix](traceability.csv) · [Team crosswalk](requirements-crosswalk.md)
 - Add the two open borrowing defects to the shared defect log and use their linked risks R-CIR-02 and R-CIR-03 in the team risk register. Retain the guest redirect as LM-SQ-05 under R-CIR-08. [Review record](review.md)
 - The code and README disagree on renewal when only the borrower has queued a reservation. The pinned method rejects renewal for another member’s pending reservation. Renewal, fine payment or waiver, and a comprehensive staff “My” page access review are outside this circulation execution report. The team can give them requirement IDs if they are in the project scope.
 - Personal verification, actual human effort, and the live viva are Sultan’s records to supply. The linked run durations are tool execution times. [Viva notes](viva.md) · [AI-use record](README.md#ai-use-record-for-sultan-to-verify)
