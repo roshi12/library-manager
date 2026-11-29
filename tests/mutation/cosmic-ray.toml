@@ -10,7 +10,7 @@ module-path = [
 # A mutant that makes the tests run longer than this (seconds) counts as killed.
 timeout = 60.0
 # Only the tests of the three mutated services; -x stops at the first failure.
-test-command = ".venv/Scripts/python.exe -m pytest tests/team/test_borrow_paths.py tests/team/test_loan_return_renew.py tests/team/test_fines_reservations.py -x -q -p no:cacheprovider"
+test-command = ".venv/Scripts/python.exe -m pytest tests/team/test_borrow_paths.py tests/team/test_loan_return_renew.py tests/team/test_fines_reservations.py tests/team/test_mutation_gaps.py -x -q -p no:cacheprovider"
 
 [cosmic-ray.distributor]
 name = "local"

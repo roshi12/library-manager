@@ -1,15 +1,15 @@
 Mutants created:  514
 Skipped:          192
 Still waiting:    0
-Killed:           288
-Survived:         34
+Killed:           303
+Survived:         19
 Could not run:    0
-Mutation score:   89.44%  (killed / (killed + survived))
+Mutation score:   94.10%  (killed / (killed + survived))
 
 By file
   fine_service.py              killed  27   survived   3   score  90.00%
-  loan_service.py              killed 188   survived  24   score  88.68%
-  reservation_service.py       killed  73   survived   7   score  91.25%
+  loan_service.py              killed 201   survived  11   score  94.81%
+  reservation_service.py       killed  75   survived   5   score  93.75%
 
 Custom operators
   library/remove-raise         killed  26   survived   0   score 100.00%

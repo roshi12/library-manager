@@ -68,63 +68,7 @@ S05  loan_service.py  line 78  core/ReplaceBinaryOperator_Mul_Div
          today = date.today()
          member = await self.members.get(member_id)
 
-S06  loan_service.py  line 103  core/NumberReplacer
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -100,7 +100,7 @@
-         await self._release_expired_holds(today)
- 
-         queue = await self.reservations.get_pending_for_book(book_id, lock=True)
--        if queue and queue[0].member_id != member_id:
-+        if queue and queue[ -1].member_id != member_id:
-             raise BusinessRuleError(
-                 "This title is reserved for another member in the waiting queue.",
-                 code="book_reserved",
-
-S07  loan_service.py  line 103  core/ReplaceComparisonOperator_NotEq_Gt
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -100,7 +100,7 @@
-         await self._release_expired_holds(today)
- 
-         queue = await self.reservations.get_pending_for_book(book_id, lock=True)
--        if queue and queue[0].member_id != member_id:
-+        if queue and queue[0].member_id > member_id:
-             raise BusinessRuleError(
-                 "This title is reserved for another member in the waiting queue.",
-                 code="book_reserved",
-
-S08  loan_service.py  line 103  core/ReplaceComparisonOperator_NotEq_IsNot
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -100,7 +100,7 @@
-         await self._release_expired_holds(today)
- 
-         queue = await self.reservations.get_pending_for_book(book_id, lock=True)
--        if queue and queue[0].member_id != member_id:
-+        if queue and queue[0].member_id is not member_id:
-             raise BusinessRuleError(
-                 "This title is reserved for another member in the waiting queue.",
-                 code="book_reserved",
-
-S09  loan_service.py  line 126  core/NumberReplacer
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -123,7 +123,7 @@
- 
-         copy.status = CopyStatus.ON_LOAN
- 
--        if queue and queue[0].member_id == member_id:
-+        if queue and queue[ -1].member_id == member_id:
-             queue[0].status = ReservationStatus.FULFILLED
- 
-         await self.commit()
-
-S10  loan_service.py  line 126  core/ReplaceComparisonOperator_Eq_GtE
+S06  loan_service.py  line 126  core/ReplaceComparisonOperator_Eq_GtE
 --- mutation diff ---
 --- a/app\services\loan_service.py
 +++ b/app\services\loan_service.py
@@ -138,21 +82,7 @@ S10  loan_service.py  line 126  core/ReplaceComparisonOperator_Eq_GtE
  
          await self.commit()
 
-S11  loan_service.py  line 126  core/ReplaceComparisonOperator_Eq_Is
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -123,7 +123,7 @@
- 
-         copy.status = CopyStatus.ON_LOAN
- 
--        if queue and queue[0].member_id == member_id:
-+        if queue and queue[0].member_id is member_id:
-             queue[0].status = ReservationStatus.FULFILLED
- 
-         await self.commit()
-
-S12  loan_service.py  line 126  core/ReplaceComparisonOperator_Eq_LtE
+S07  loan_service.py  line 126  core/ReplaceComparisonOperator_Eq_LtE
 --- mutation diff ---
 --- a/app\services\loan_service.py
 +++ b/app\services\loan_service.py
@@ -166,21 +96,7 @@ S12  loan_service.py  line 126  core/ReplaceComparisonOperator_Eq_LtE
  
          await self.commit()
 
-S13  loan_service.py  line 127  core/NumberReplacer
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -124,7 +124,7 @@
-         copy.status = CopyStatus.ON_LOAN
- 
-         if queue and queue[0].member_id == member_id:
--            queue[0].status = ReservationStatus.FULFILLED
-+            queue[ -1].status = ReservationStatus.FULFILLED
- 
-         await self.commit()
-         return await self.get_loan(loan.id)
-
-S14  loan_service.py  line 132  core/ReplaceBinaryOperator_Mul_Div
+S08  loan_service.py  line 132  core/ReplaceBinaryOperator_Mul_Div
 --- mutation diff ---
 --- a/app\services\loan_service.py
 +++ b/app\services\loan_service.py
@@ -194,7 +110,7 @@ S14  loan_service.py  line 132  core/ReplaceBinaryOperator_Mul_Div
          loan = await self.get_loan(loan_id)
  
 
-S15  loan_service.py  line 136  core/ReplaceComparisonOperator_Eq_GtE
+S09  loan_service.py  line 136  core/ReplaceComparisonOperator_Eq_GtE
 --- mutation diff ---
 --- a/app\services\loan_service.py
 +++ b/app\services\loan_service.py
@@ -208,7 +124,7 @@ S15  loan_service.py  line 136  core/ReplaceComparisonOperator_Eq_GtE
  
          late_days = max(0, (today - loan.due_date).days)
 
-S16  loan_service.py  line 136  core/ReplaceComparisonOperator_Eq_Is
+S10  loan_service.py  line 136  core/ReplaceComparisonOperator_Eq_Is
 --- mutation diff ---
 --- a/app\services\loan_service.py
 +++ b/app\services\loan_service.py
@@ -222,7 +138,7 @@ S16  loan_service.py  line 136  core/ReplaceComparisonOperator_Eq_Is
  
          late_days = max(0, (today - loan.due_date).days)
 
-S17  loan_service.py  line 139  core/NumberReplacer
+S11  loan_service.py  line 139  core/NumberReplacer
 --- mutation diff ---
 --- a/app\services\loan_service.py
 +++ b/app\services\loan_service.py
@@ -236,7 +152,7 @@ S17  loan_service.py  line 139  core/NumberReplacer
          loan.status = LoanStatus.RETURNED
          loan.copy.status = CopyStatus.AVAILABLE
 
-S18  loan_service.py  line 144  core/ReplaceComparisonOperator_Gt_NotEq
+S12  loan_service.py  line 144  core/ReplaceComparisonOperator_Gt_NotEq
 --- mutation diff ---
 --- a/app\services\loan_service.py
 +++ b/app\services\loan_service.py
@@ -250,7 +166,7 @@ S18  loan_service.py  line 144  core/ReplaceComparisonOperator_Gt_NotEq
  
          await self._hold_copy_for_next_reservation(loan, today)
 
-S19  loan_service.py  line 155  core/ReplaceComparisonOperator_Eq_GtE
+S13  loan_service.py  line 155  core/ReplaceComparisonOperator_Eq_GtE
 --- mutation diff ---
 --- a/app\services\loan_service.py
 +++ b/app\services\loan_service.py
@@ -264,7 +180,7 @@ S19  loan_service.py  line 155  core/ReplaceComparisonOperator_Eq_GtE
          if loan.renewals >= MAX_RENEWALS:
              raise RenewalLimitReachedError(f"A loan can only be renewed {MAX_RENEWALS} times.")
 
-S20  loan_service.py  line 155  core/ReplaceComparisonOperator_Eq_Is
+S14  loan_service.py  line 155  core/ReplaceComparisonOperator_Eq_Is
 --- mutation diff ---
 --- a/app\services\loan_service.py
 +++ b/app\services\loan_service.py
@@ -278,104 +194,7 @@ S20  loan_service.py  line 155  core/ReplaceComparisonOperator_Eq_Is
          if loan.renewals >= MAX_RENEWALS:
              raise RenewalLimitReachedError(f"A loan can only be renewed {MAX_RENEWALS} times.")
 
-S21  loan_service.py  line 157  core/ReplaceComparisonOperator_GtE_Eq
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -154,7 +154,7 @@
- 
-         if loan.status == LoanStatus.RETURNED:
-             raise LoanAlreadyReturnedError(f"Loan {loan_id} has already been returned.")
--        if loan.renewals >= MAX_RENEWALS:
-+        if loan.renewals == MAX_RENEWALS:
-             raise RenewalLimitReachedError(f"A loan can only be renewed {MAX_RENEWALS} times.")
-         if loan.due_date < today:
-             raise HasOverdueLoansError("Overdue loans cannot be renewed; return the book first.")
-
-S22  loan_service.py  line 157  core/ReplaceComparisonOperator_GtE_Is
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -154,7 +154,7 @@
- 
-         if loan.status == LoanStatus.RETURNED:
-             raise LoanAlreadyReturnedError(f"Loan {loan_id} has already been returned.")
--        if loan.renewals >= MAX_RENEWALS:
-+        if loan.renewals is MAX_RENEWALS:
-             raise RenewalLimitReachedError(f"A loan can only be renewed {MAX_RENEWALS} times.")
-         if loan.due_date < today:
-             raise HasOverdueLoansError("Overdue loans cannot be renewed; return the book first.")
-
-S23  loan_service.py  line 163  core/ReplaceComparisonOperator_NotEq_Gt
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -160,7 +160,7 @@
-             raise HasOverdueLoansError("Overdue loans cannot be renewed; return the book first.")
- 
-         queue = await self.reservations.get_pending_for_book(loan.copy.book_id)
--        if any(reservation.member_id != loan.member_id for reservation in queue):
-+        if any(reservation.member_id > loan.member_id for reservation in queue):
-             raise BusinessRuleError(
-                 "The title is reserved by another member and cannot be renewed.",
-                 code="book_reserved",
-
-S24  loan_service.py  line 163  core/ReplaceComparisonOperator_NotEq_IsNot
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -160,7 +160,7 @@
-             raise HasOverdueLoansError("Overdue loans cannot be renewed; return the book first.")
- 
-         queue = await self.reservations.get_pending_for_book(loan.copy.book_id)
--        if any(reservation.member_id != loan.member_id for reservation in queue):
-+        if any(reservation.member_id is not loan.member_id for reservation in queue):
-             raise BusinessRuleError(
-                 "The title is reserved by another member and cannot be renewed.",
-                 code="book_reserved",
-
-S25  loan_service.py  line 190  core/ReplaceFalseWithTrue
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -187,7 +187,7 @@
-     # ------------------------------------------------------------------ #
-     @staticmethod
-     def _ensure_membership_active(member: object, today: date) -> None:
--        if not getattr(member, "is_active", False):
-+        if not getattr(member, "is_active", True):
-             raise InactiveMemberError("This account has been deactivated.")
-         expires_at = getattr(member, "membership_expires_at", None)
-         if expires_at is not None and expires_at < today:
-
-S26  loan_service.py  line 193  core/ReplaceComparisonOperator_Lt_NotEq
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -190,7 +190,7 @@
-         if not getattr(member, "is_active", False):
-             raise InactiveMemberError("This account has been deactivated.")
-         expires_at = getattr(member, "membership_expires_at", None)
--        if expires_at is not None and expires_at < today:
-+        if expires_at is not None and expires_at != today:
-             raise InactiveMemberError("This membership has expired.")
- 
-     async def _release_expired_holds(self, today: date) -> None:
-
-S27  loan_service.py  line 218  core/NumberReplacer
---- mutation diff ---
---- a/app\services\loan_service.py
-+++ b/app\services\loan_service.py
-@@ -215,6 +215,6 @@
- 
-     async def _hold_copy_for_next_reservation(self, loan: Loan, today: date) -> None:
-         queue = await self.reservations.get_pending_for_book(loan.copy.book_id)
--        if queue and queue[0].expires_at is None:
-+        if queue and queue[ -1].expires_at is None:
-             queue[0].expires_at = today + timedelta(days=settings.reservation_hold_days)
- 
-
-S28  reservation_service.py  line 35  core/ReplaceBinaryOperator_Mul_Div
+S15  reservation_service.py  line 35  core/ReplaceBinaryOperator_Mul_Div
 --- mutation diff ---
 --- a/app\services\reservation_service.py
 +++ b/app\services\reservation_service.py
@@ -389,7 +208,7 @@ S28  reservation_service.py  line 35  core/ReplaceBinaryOperator_Mul_Div
          limit: int,
          member_id: int | None = None,
 
-S29  reservation_service.py  line 56  core/ReplaceBinaryOperator_Mul_Div
+S16  reservation_service.py  line 56  core/ReplaceBinaryOperator_Mul_Div
 --- mutation diff ---
 --- a/app\services\reservation_service.py
 +++ b/app\services\reservation_service.py
@@ -403,21 +222,7 @@ S29  reservation_service.py  line 56  core/ReplaceBinaryOperator_Mul_Div
          member = await self.members.get(member_id)
          if member is None:
 
-S30  reservation_service.py  line 62  core/ReplaceComparisonOperator_Lt_NotEq
---- mutation diff ---
---- a/app\services\reservation_service.py
-+++ b/app\services\reservation_service.py
-@@ -59,7 +59,7 @@
-         if member is None:
-             raise MemberNotFoundError(f"Member {member_id} does not exist.")
-         if not member.is_active or (
--            member.membership_expires_at is not None and member.membership_expires_at < today
-+            member.membership_expires_at is not None and member.membership_expires_at != today
-         ):
-             raise InactiveMemberError("This membership is not active.")
- 
-
-S31  reservation_service.py  line 78  core/ReplaceComparisonOperator_Gt_NotEq
+S17  reservation_service.py  line 78  core/ReplaceComparisonOperator_Gt_NotEq
 --- mutation diff ---
 --- a/app\services\reservation_service.py
 +++ b/app\services\reservation_service.py
@@ -431,7 +236,7 @@ S31  reservation_service.py  line 78  core/ReplaceComparisonOperator_Gt_NotEq
                  "Copies are available right now, borrow the book instead of reserving it.",
                  code="book_available",
 
-S32  reservation_service.py  line 96  core/ReplaceComparisonOperator_NotEq_IsNot
+S18  reservation_service.py  line 96  core/ReplaceComparisonOperator_NotEq_IsNot
 --- mutation diff ---
 --- a/app\services\reservation_service.py
 +++ b/app\services\reservation_service.py
@@ -445,7 +250,7 @@ S32  reservation_service.py  line 96  core/ReplaceComparisonOperator_NotEq_IsNot
                  "Only pending reservations can be cancelled.",
                  code="reservation_not_pending",
 
-S33  reservation_service.py  line 96  core/ReplaceComparisonOperator_NotEq_Lt
+S19  reservation_service.py  line 96  core/ReplaceComparisonOperator_NotEq_Lt
 --- mutation diff ---
 --- a/app\services\reservation_service.py
 +++ b/app\services\reservation_service.py
@@ -458,17 +263,3 @@ S33  reservation_service.py  line 96  core/ReplaceComparisonOperator_NotEq_Lt
              raise BusinessRuleError(
                  "Only pending reservations can be cancelled.",
                  code="reservation_not_pending",
-
-S34  reservation_service.py  line 116  core/RemoveDecorator
---- mutation diff ---
---- a/app\services\reservation_service.py
-+++ b/app\services\reservation_service.py
-@@ -112,8 +112,6 @@
-         if expired:
-             await self.commit()
-         return len(expired)
--
--    @staticmethod
-     def hold_window_start(today: date | None = None) -> date:
-         reference = today or date.today()
-         return reference + timedelta(days=settings.reservation_hold_days)
