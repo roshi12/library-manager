@@ -10,7 +10,7 @@
 
 ## Verification
 
-| Area | Latest review result |
+| Area | Earlier review result |
 | --- | --- |
 | API and integration | 70 cases, with 68 passes and two documented expected failures. The one-copy race persisted exactly one loan. |
 | Live HTTP and database | 11 response request IDs. The same loan changed from active to returned and availability went 1 → 0 → 1. A fresh PostgreSQL session found exactly one returned loan for the available copy and no fine. |
@@ -18,6 +18,8 @@
 | Performance | Four 65-second trials at one and five virtual users. 7,038 completed reads. p95 15.852–19.798 ms and no unexpected failures. |
 | Browser | 9 of 10 passed on a fresh database. The guest redirect reproduced. The failed case verified no loan or availability change. Ten original Playwright screenshots were saved from this run. |
 | Evidence | Raw tool output, test reports, PNG captures and the SHA-256 manifest are in `evidence/`. |
+
+The later full draft acceptance run is recorded in [draft acceptance](draft-acceptance.md).
 
 ## Remaining findings
 

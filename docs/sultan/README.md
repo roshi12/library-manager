@@ -69,14 +69,14 @@ python -m tests.team.sultan.summarize_k6 docs/sultan/evidence/performance
 
 Codex helped guide the assignment by interpreting the brief, mapping the circulation workflows, and suggesting coverage and test design. It also generated and edited test code and report material, executed the local test tools, and captured reports and screenshots from those runs. The handoff preserves the prompts and raw evidence. Sultan’s personal verification is pending. Codex prepared the local commits at Sultan’s request. After personal review, Sultan records the commands and results he personally verified and any changes he made.
 
-## Run results
+## Final acceptance results
 
-- [API review log](evidence/review/api/pytest.txt) and [JUnit](evidence/review/api/junit.xml). The latest run passed 68 cases and reproduced two documented defects. The [live HTTP record](evidence/review/api/live-http.json) includes the PostgreSQL readback. Prior runs and initial harness corrections remain in the original API evidence.
-- [Fresh-fixture browser report](evidence/review/browser/playwright-report/index.html). Nine of ten flows passed. The guest redirect again failed, with no new loan or availability change. The original run and focused guest redirect recheck remain in the browser evidence directory.
-- [k6 comparison](evidence/performance/comparison.csv). All four review trials passed, with p95 15.852–19.798 ms and zero unexpected failures. The previous runs are under `evidence/performance/initial/`.
-- Both pre-commit recovery checks passed. The concurrent borrow test persisted exactly one loan for the one available copy.
-- Recommendation for circulation: hold because of LM-SQ-01 and LM-SQ-02. See [review record](review.md), [traceability](traceability.csv) and [release criteria](release-criteria.md).
+- [API run](evidence/acceptance/api/pytest.txt) and [JUnit](evidence/acceptance/api/junit.xml). The expanded run passed 154 cases and reproduced two known defects. It covered 14-day due dates, deactivation, FIFO and expiry, queue enrollment, pending late fines, fine settlement roles and states, and administrator returns.
+- [Live HTTP record](evidence/acceptance/api/live-http.json). Eleven response request IDs and direct PostgreSQL verification. The borrow and return fault-injection checks are recorded in the API run.
+- [Baseline browser report](evidence/acceptance/browser/playwright-report/index.html). Twelve passed and four failed. The guest redirect failed once, and librarian records were visible on all three FR13 pages. [Separate redirect retest](evidence/acceptance/redirect-fix/playwright-report/index.html) passed on the team’s fix frontend.
+- [k6 comparison](evidence/performance/comparison.csv). The last four baseline trials passed with p95 15.852–19.798 ms and zero unexpected failures. The workload and tested backend were unchanged by the acceptance-suite changes.
+- Recommendation for circulation: hold. [Draft acceptance handoff](draft-acceptance.md) · [Requirements crosswalk](requirements-crosswalk.md) · [Release criteria](release-criteria.md)
 
 ## Team handoff
 
-Use [Sultan’s completion handoff](completion.md) and the [two major defect analyses](defect-analysis.md) in the shared report. The fault analyses include five whys, fishbones, source and run evidence, corrective actions, and retest criteria. Use [traceability](traceability.csv) and the [team requirements crosswalk](requirements-crosswalk.md) for all thirteen draft requirements and the distinction between Sultan’s evidence and the team’s evidence.
+Use [Sultan’s completion handoff](completion.md) and the [two major defect analyses](defect-analysis.md) in the shared report. The analyses include five whys, fishbones, source and run evidence, corrective actions, and retest criteria. [Traceability](traceability.csv) links the draft team wording to Sultan’s executed cases.

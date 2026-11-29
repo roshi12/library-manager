@@ -15,3 +15,7 @@ Treat the following as Sultan’s proposed scope-level gates for the shared team
 4. Pass. Both forced pre-commit failures left the stored state unchanged. The restored borrow created one loan. The restored late return made the copy available and created one fine. Repeating either request in its recovery fixture caused no extra write.
 
 Recommendation for circulation: hold pending triage and a rerun of the failed gates.
+
+## Draft requirement acceptance follow-up
+
+The final acceptance run reproduced the baseline FR1 redirect failure and the FR13 librarian isolation failure. The separate FR1 retest passed against frontend commit `87f2bdb`, using the baseline backend. FR13 remains open on all three librarian personal pages and adds a reason to hold. [Acceptance decisions and evidence](draft-acceptance.md)

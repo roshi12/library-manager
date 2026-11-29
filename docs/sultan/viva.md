@@ -14,7 +14,7 @@ For a decision-table demonstration, run this against the dedicated PostgreSQL te
 pytest -v -k return_decision_matrix tests/team/sultan
 ```
 
-Explain the nine combinations of the three actors and three starting loan states. The other member is forbidden, the owner or librarian can return an active or overdue loan, and a second authorized return is rejected. Readbacks verify that rejected operations preserve all checked records.
+Explain the twelve combinations of the four actors and three starting loan states. The other member is forbidden, the owner, librarian, or administrator can return an active or overdue loan, and a second authorized return is rejected. Readbacks verify that rejected operations preserve all checked records.
 
 For the OpenAPI change demonstration, regenerate vectors and run the focused assertion:
 
