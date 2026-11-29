@@ -5,7 +5,7 @@ Two workflows run on every pull request and on every push to `master`.
 | Workflow | Source | What it checks |
 | --- | --- | --- |
 | `.github/workflows/ci.yml` | Came with the original project, unchanged | Lint, formatting, types, **all tests** (original and team) with at least 85% coverage of `app`, Docker build, frontend lint and build |
-| `.github/workflows/quality-gates.yml` | Added by the team | The three gates below |
+| `.github/workflows/quality-gates.yml` | Added by the team | The four gates below |
 
 ## Thresholds
 
@@ -16,6 +16,7 @@ Values were measured on 29 November 2026.
 | Team tests | Any test fails | 166 pass | A failing test means a documented rule is broken. |
 | Coverage of `app/services` | Statement or branch coverage is below 100% | 100% (577 statements, 158 branches) | The project requires 100% for server-side business logic. New logic without a test is blocked. |
 | Mutation score (loan, fine and reservation services) | Below 94.00%, or a mutant could not run | 94.10% (303 of 322) | The 19 survivors were analysed as equivalent. One more survivor among 322 gives 93.79% and fails. |
+| Use case tests (Playwright) | Any of the 14 tests fails | Local, before the DEF-005 fix: UC01 6 of 7, UC02 7 of 7 | Each use case flow must work in the real interface. No retries, so an unreliable result is not hidden. |
 | SonarQube coverage | Below 100% on `app/services` | Not yet measured in CI | Same rule as above, checked by a second tool. |
 | SonarQube Blocker issues | More than 1 | 1 (DEF-001) | The known defect is tolerated until it is fixed; a new Blocker is not. Lower to 0 with the fix. |
 | SonarQube security rating | Worse than C | C (DEF-002) | Must not get worse than the baseline. |
