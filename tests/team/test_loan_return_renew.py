@@ -176,8 +176,9 @@ async def test_expired_holds_are_marked_expired(service):
     [
         (LoanStatus.RETURNED, None),
         (LoanStatus.ACTIVE, date(2026, 1, 1)),
+	(LoanStatus.RETURNED, date(2026, 1, 1)),
     ],
-    ids=["status_is_returned", "return_date_is_set"],
+    ids=["status_is_returned", "return_date_is_set", "both"],
 )
 async def test_a_loan_cannot_be_returned_twice(service, status, returned_at):
     """Each half of the 'or' condition rejects the return on its own."""
