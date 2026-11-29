@@ -2,11 +2,14 @@
 
 import asyncio
 import json
+from datetime import date
+from decimal import Decimal
 
 from sqlalchemy import select
 
 from app.db.session import AsyncSessionLocal
-from app.models import BookCopy
+from app.models import BookCopy, CopyStatus, Fine, Reservation
+from app.models.fine import FineStatus
 from app.models.loan import LoanStatus
 from app.models.member import MemberRole
 from tests.team.sultan.fixture import make_book, make_loan, require_local_database, synthetic_member
@@ -61,6 +64,40 @@ async def seed() -> None:
                 "copy": copies[0].id,
                 "copies": quantity,
                 "loan": loan.id if loan else None,
+            }
+        for key, role in (
+            ("personal-staff", MemberRole.LIBRARIAN),
+            ("personal-member", MemberRole.MEMBER),
+        ):
+            member = synthetic_member(key)
+            member.role = role
+            session.add(member)
+            book = await make_book(session, key)
+            copy = await session.scalar(select(BookCopy).where(BookCopy.book_id == book.id))
+            loan = await make_loan(session, copy, member)
+            fine_book = await make_book(session, f"fine-{role.value}")
+            fine_copy = await session.scalar(
+                select(BookCopy).where(BookCopy.book_id == fine_book.id)
+            )
+            fine_loan = await make_loan(session, fine_copy, member, 2, LoanStatus.RETURNED)
+            fine_loan.returned_at = date.today()
+            fine_copy.status = CopyStatus.AVAILABLE
+            session.add_all(
+                [
+                    Reservation(member_id=member.id, book_id=book.id),
+                    Fine(
+                        loan_id=fine_loan.id,
+                        amount=Decimal("1.00"),
+                        reason="Synthetic late return",
+                        status=FineStatus.PENDING,
+                    ),
+                ]
+            )
+            result[key] = {
+                "email": member.email,
+                "title": book.title,
+                "loan": loan.id,
+                "fineLoan": fine_loan.id,
             }
         await session.commit()
     print(json.dumps(result, indent=2))

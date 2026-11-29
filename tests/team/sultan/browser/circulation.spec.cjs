@@ -140,3 +140,22 @@ for (const [key, label] of [
     if (key === 'return-late') expect(Number(fines[0].amount)).toBe(1);
   });
 }
+
+for (const actor of ['personal-member', 'personal-staff']) {
+  for (const [slug, targetPath, name, record] of [
+    ['loans', '/loans', 'Mis préstamos', fixture => fixture.title],
+    ['reservations', '/reservations', 'Mis reservas', fixture => fixture.title],
+    ['account', '/account', 'Mi cuenta', fixture => `Préstamo #${fixture.fineLoan} ·`],
+  ]) {
+    test(`FR13 · ${actor} sees only their own records on ${name}`, async ({ page }, info) => {
+      const own = fixture[actor];
+      const other = fixture[actor === 'personal-member' ? 'personal-staff' : 'personal-member'];
+      await startSignedIn(page, own.email, targetPath);
+      await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+      const rows = page.getByRole('listitem');
+      await expect(rows.filter({ hasText: record(own) })).toBeVisible();
+      await capture(page, info, `fr13-${actor}-${slug}`);
+      await expect(rows.filter({ hasText: record(other) })).toHaveCount(0, { timeout: 1500 });
+    });
+  }
+}

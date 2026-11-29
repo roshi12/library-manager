@@ -95,6 +95,9 @@ async def test_generated_book_input(client, db_session, member, auth_headers, la
     if expected == 201:
         loan = response.json()
         assert response.status_code == 201
+        assert date.fromisoformat(loan["due_date"]) - date.fromisoformat(
+            loan["loan_date"]
+        ) == timedelta(days=14)
         assert (await client.get(f"{URL}/{loan['id']}", headers=headers)).json() == loan
         assert await snapshot(db_session, copy_id) == (
             "on_loan",
@@ -230,6 +233,9 @@ async def test_return_fine_boundary(client, db_session, member, auth_headers, ca
     fine_value = f"{Decimal(str(settings.fine_per_day)) * days:.2f}"
     fines = [(loan_id, fine_value)] if days > 0 else []
     assert persisted == ("available", [(loan_id, "returned", str(date.today()))], fines)
+    if days > 0:
+        fine = await db_session.scalar(select(Fine).where(Fine.loan_id == loan_id))
+        assert fine.status == FineStatus.PENDING and fine.paid_at is None
     second = await client.post(path, headers=headers)
     problem(second, 422, "loan_already_returned")
     assert await snapshot(db_session, copy_id) == persisted
@@ -434,9 +440,9 @@ def test_spec_change_regenerates_two_independent_boundary_sets():
 
 
 @pytest.mark.parametrize("status", list(LoanStatus))
-@pytest.mark.parametrize("actor", ["owner", "other_member", "librarian"])
+@pytest.mark.parametrize("actor", ["owner", "other_member", "librarian", "admin"])
 async def test_return_decision_matrix(
-    client, db_session, member, other_member, librarian, auth_headers, status, actor
+    client, db_session, member, other_member, librarian, admin, auth_headers, status, actor
 ):
     _, copy = await book_and_copy(db_session)
     loan = await make_loan(
@@ -449,7 +455,9 @@ async def test_return_decision_matrix(
     await db_session.commit()
     before = await snapshot(db_session, copy_id)
     headers = auth_headers(
-        {"owner": member, "other_member": other_member, "librarian": librarian}[actor]
+        {"owner": member, "other_member": other_member, "librarian": librarian, "admin": admin}[
+            actor
+        ]
     )
     path = f"{URL}/{loan_id}"
     read = await client.get(path, headers=headers)

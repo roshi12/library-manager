@@ -13,6 +13,10 @@ OPERATIONS = {
     "/loans": ("post",),
     "/loans/{loan_id}": ("get",),
     "/loans/{loan_id}/return": ("post",),
+    "/reservations": ("post",),
+    "/fines/{fine_id}": ("get",),
+    "/fines/{fine_id}/pay": ("post",),
+    "/fines/{fine_id}/waive": ("post",),
 }
 spec = deepcopy(app.openapi())
 spec["paths"] = {
@@ -22,9 +26,10 @@ spec["paths"] = {
 # Resource identifiers are positive sequence-backed keys in the pinned database.
 # Keep the domain annotation separate from FastAPI's enforced integer schema.
 schemas = spec["components"]["schemas"]
-for field in schemas["LoanCreate"]["properties"].values():
-    field["x-resource-domain"] = {"minimum": 1}
-for path in ("/loans/{loan_id}", "/loans/{loan_id}/return"):
+for name in ("LoanCreate", "ReservationCreate"):
+    for field in schemas[name]["properties"].values():
+        field["x-resource-domain"] = {"minimum": 1}
+for path in (route for route in OPERATIONS if "{" in route):
     for operation in spec["paths"][PREFIX + path].values():
         operation["parameters"][0]["schema"]["x-resource-domain"] = {"minimum": 1}
 schemas["Problem"] = {
@@ -57,6 +62,27 @@ error_contract = {
         422: "Invalid path ID or already returned",
     },
 }
+error_contract[("/reservations", "post")] = {
+    401: "Missing or invalid authentication",
+    403: "Delegation forbidden or inactive membership",
+    404: "Book or member does not exist",
+    409: "A copy is free or a reservation already exists",
+    422: "Validation or reservation limit",
+}
+error_contract[("/fines/{fine_id}", "get")] = {
+    401: "Missing or invalid authentication",
+    403: "Fine belongs to another member",
+    404: "Fine does not exist",
+    422: "Invalid path ID",
+}
+for action in ("pay", "waive"):
+    error_contract[(f"/fines/{{fine_id}}/{action}", "post")] = {
+        401: "Missing or invalid authentication",
+        403: "Role cannot settle this fine",
+        404: "Fine does not exist",
+        409: "Fine is not pending",
+        422: "Invalid path ID",
+    }
 for (path, method), errors in error_contract.items():
     responses = spec["paths"][PREFIX + path][method]["responses"]
     for status, description in errors.items():
