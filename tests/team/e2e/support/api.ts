@@ -204,6 +204,14 @@ export class LibraryApi {
     return response.status()
   }
 
+  /** The HTTP status when the librarian tries to waive a fine, which only an admin may do. */
+  async waiveFineStatusAsLibrarian(fine: Fine): Promise<number> {
+    const response = await this.request.post(`${API}/api/v1/fines/${fine.id}/waive`, {
+      headers: await this.asStaff(),
+    })
+    return response.status()
+  }
+
   async availableCopies(book: TestBook): Promise<number> {
     const response = await this.request.get(`${API}/api/v1/books/${book.id}`)
     return (await this.json<{ available_copies: number }>(response, 'read the book'))

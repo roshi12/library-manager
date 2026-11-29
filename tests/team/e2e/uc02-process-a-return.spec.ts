@@ -210,4 +210,20 @@ test.describe('exception flows', () => {
     expect(await api.payFineStatusAs(member, fine)).toBe(403)
     await expectOneFine(member, loan, 'pending')
   })
+
+  test('UC02-E4 a librarian cannot waive the fine, even with a direct request', async ({ page }) => {
+    const { member, loan, fine } = await preparePendingFine()
+    await logIn(page, LIBRARIAN)
+    await openStaffTab(page, 'Multas')
+    const row = fineRow(page, loan)
+    await expect(row).toContainText('Pendiente')
+    await expect(row.getByRole('button', { name: 'Condonar' })).toHaveCount(0)
+
+    // Hiding the button is not enough: the API itself must refuse.
+    expect(await api.waiveFineStatusAsLibrarian(fine)).toBe(403)
+
+    await page.reload()
+    await expect(row).toContainText('Pendiente')
+    await expectOneFine(member, loan, 'pending')
+  })
 })

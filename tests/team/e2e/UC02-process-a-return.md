@@ -46,11 +46,12 @@ payment date.
 | E1 | 3 | Another staff member already returned the loan while the list was open | Shows "Loan N has already been returned." | Loan returned once; still exactly one fine |
 | E2 | 6 | Another staff member already took the payment while the list was open | Shows "Only pending fines can be paid." | Fine stays paid with the same payment date |
 | E3 | 2 | A member, not staff, tries to open the staff panel | Goes to the catalogue; the API refuses a payment with HTTP 403 | Fine stays pending |
+| E4 | 6 | The librarian tries to waive the fine, which only an administrator may do | No **Condonar** button is shown; the API refuses a direct waive request with HTTP 403 | Fine stays pending with no payment date |
 
 ## Automation
 
 File: `uc02-process-a-return.spec.ts`. Each flow is one test with the same ID
-(UC02-M, A1 to A3, E1 to E3). Each test creates its own member, book and loan
+(UC02-M, A1 to A3, E1 to E4). Each test creates its own member, book and loan
 through the API, acts in the browser, then checks the saved data through the API.
 
 The API cannot create an overdue loan, so `support/db.ts` moves the loan's dates
