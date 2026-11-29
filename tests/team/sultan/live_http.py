@@ -3,6 +3,8 @@
 import asyncio
 import json
 from datetime import datetime
+from os import environ
+from urllib.parse import urlsplit
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -13,7 +15,10 @@ from app.db.session import AsyncSessionLocal
 from app.models import BookCopy, Fine, Loan
 from tests.team.sultan.fixture import PASSWORD, make_book, require_local_database, synthetic_member
 
-BASE_URL = "http://127.0.0.1:18039"
+BASE_URL = environ.get("SQE_API_URL", "http://127.0.0.1:18039")
+url = urlsplit(BASE_URL)
+if url.scheme != "http" or url.hostname not in {"127.0.0.1", "::1", "localhost"}:
+    raise ValueError("Use a local synthetic Library Manager HTTP server.")
 API = "/api/v1"
 
 

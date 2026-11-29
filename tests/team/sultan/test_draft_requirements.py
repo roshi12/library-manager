@@ -102,12 +102,12 @@ async def test_fr6_generated_reservation_inputs(
         payload[field] = resolve(value, book.id if field == "book_id" else member.id)
     result = await client.post(RESERVATIONS, json=payload, headers=auth_headers(librarian))
     expected = id_expected(label)
-    if field == "member_id" and label in {"null", "omitted", "minimum_-1", "minimum_+1"}:
+    if field == "member_id" and label in {"null", "omitted", "minimum_+1"}:
         expected = 201
     if expected == 201:
         assert result.status_code == 201, result.text
         row = result.json()
-        default = field == "member_id" and label in {"null", "omitted", "minimum_-1", "minimum_+1"}
+        default = field == "member_id" and label in {"null", "omitted", "minimum_+1"}
         target = librarian.id if default else member.id
         assert (row["status"], row["member_id"], row["book_id"]) == ("pending", target, book.id)
         saved = await client.get(f"{RESERVATIONS}/{row['id']}", headers=auth_headers(librarian))

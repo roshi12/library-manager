@@ -32,67 +32,6 @@ for name in ("LoanCreate", "ReservationCreate"):
 for path in (route for route in OPERATIONS if "{" in route):
     for operation in spec["paths"][PREFIX + path].values():
         operation["parameters"][0]["schema"]["x-resource-domain"] = {"minimum": 1}
-schemas["Problem"] = {
-    "type": "object",
-    "required": ["type", "title", "status", "detail", "instance", "code"],
-    "properties": {
-        name: {"type": "integer" if name == "status" else "string"}
-        for name in ("type", "title", "status", "detail", "instance", "code")
-    }
-    | {"errors": {"type": "array", "items": {"type": "object"}}},
-}
-error_contract = {
-    ("/loans", "post"): {
-        401: "Missing or invalid authentication",
-        403: "Delegation forbidden or membership expired",
-        404: "Book or member does not exist",
-        409: "Unavailable copy or reservation priority conflict",
-        422: "Validation, overdue loan, unpaid fine or loan limit",
-    },
-    ("/loans/{loan_id}", "get"): {
-        401: "Missing or invalid authentication",
-        403: "Loan belongs to another member",
-        404: "Loan does not exist",
-        422: "Invalid path ID",
-    },
-    ("/loans/{loan_id}/return", "post"): {
-        401: "Missing or invalid authentication",
-        403: "Actor cannot return another member's loan",
-        404: "Loan does not exist",
-        422: "Invalid path ID or already returned",
-    },
-}
-error_contract[("/reservations", "post")] = {
-    401: "Missing or invalid authentication",
-    403: "Delegation forbidden or inactive membership",
-    404: "Book or member does not exist",
-    409: "A copy is free or a reservation already exists",
-    422: "Validation or reservation limit",
-}
-error_contract[("/fines/{fine_id}", "get")] = {
-    401: "Missing or invalid authentication",
-    403: "Fine belongs to another member",
-    404: "Fine does not exist",
-    422: "Invalid path ID",
-}
-for action in ("pay", "waive"):
-    error_contract[(f"/fines/{{fine_id}}/{action}", "post")] = {
-        401: "Missing or invalid authentication",
-        403: "Role cannot settle this fine",
-        404: "Fine does not exist",
-        409: "Fine is not pending",
-        422: "Invalid path ID",
-    }
-for (path, method), errors in error_contract.items():
-    responses = spec["paths"][PREFIX + path][method]["responses"]
-    for status, description in errors.items():
-        responses[str(status)] = {
-            "description": description,
-            "content": {
-                "application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}
-            },
-        }
-
 used_schemas = set()
 
 

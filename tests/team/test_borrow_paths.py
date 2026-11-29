@@ -69,6 +69,7 @@ def service(available_copy: BookCopy) -> LoanService:
         id=MEMBER_ID, is_active=True, membership_expires_at=None
     )
     service.loans.has_overdue_for_member.return_value = False
+    service.loans.has_open_for_title.return_value = False
     service.fines.count_unpaid_for_member.return_value = 0
     service.loans.count_active_for_member.return_value = 0
     service.books.get_detailed.return_value = Book(id=BOOK_ID, title="Rayuela")

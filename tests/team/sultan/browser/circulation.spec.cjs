@@ -111,6 +111,15 @@ for (const [key, label] of [
     const row = staff
       ? page.getByRole('row').filter({ hasText: data.title })
       : page.getByRole('listitem').filter({ has: page.getByRole('link', { name: data.title }) });
+    if (staff) {
+      await expect(page.getByRole('table')).toBeVisible();
+      const next = page.getByRole('button', { name: 'Siguiente' });
+      for (let pageNumber = 2; pageNumber <= 10 && !(await row.count()); pageNumber++) {
+        if (!(await next.isVisible()) || !(await next.isEnabled())) break;
+        await next.click();
+        await expect(page.getByText(new RegExp(`^Página ${pageNumber} de `))).toBeVisible();
+      }
+    }
     const returnButton = row.getByRole('button', { name: 'Devolver' });
     await expect(returnButton).toBeVisible();
     await assertCopyCount(page, data, 0);

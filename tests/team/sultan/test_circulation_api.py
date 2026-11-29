@@ -124,7 +124,6 @@ async def test_generated_member_input(
     expected = {
         "null": 201,
         "omitted": 201,
-        "minimum_-1": 201,
         "minimum_+1": 201,
     }.get(label, id_expected(label))
     if expected == 201:
@@ -136,7 +135,6 @@ async def test_generated_member_input(
             in {
                 "null",
                 "omitted",
-                "minimum_-1",
                 "minimum_+1",
             }
             else member.id
@@ -276,9 +274,6 @@ async def test_borrow_business_rules(client, db_session, member, other_member, a
     before = await snapshot(db_session, copy_id)
     response = await client.post(URL, json={"book_id": book.id}, headers=auth_headers(member))
     if block == "refreshed_overdue":
-        if response.status_code == 201:
-            assert (await snapshot(db_session, copy_id))[0] == "on_loan"
-            pytest.xfail("LM-SQ-01: persisted overdue loan did not block another borrow")
         problem(response, 422, "has_overdue_loans")
         assert await snapshot(db_session, copy_id) == before
     elif block == "owner_queue":
@@ -377,13 +372,10 @@ async def test_multi_copy_repeat_has_no_duplicate_loan(client, db_session, membe
     first = await client.post(URL, json=payload, headers=headers)
     assert first.status_code == 201
     second = await client.post(URL, json=payload, headers=headers)
-    if second.status_code == 201:
-        assert second.json()["id"] != first.json()["id"]
-        assert set(copies) == {first.json()["copy_id"], second.json()["copy_id"]}
-        for copy_id in copies:
-            assert (await snapshot(db_session, copy_id))[0] == "on_loan"
-        pytest.xfail("LM-SQ-02: same-member same-title retry created a second loan")
-    assert second.status_code in {409, 422}
+    problem(second, 409, "duplicate_open_loan")
+    for copy_id in copies:
+        expected = "on_loan" if copy_id == first.json()["copy_id"] else "available"
+        assert (await snapshot(db_session, copy_id))[0] == expected
     history = await client.get(URL, headers=headers)
     assert [row["id"] for row in history.json()["items"]] == [first.json()["id"]]
 
@@ -541,3 +533,42 @@ async def test_recover_late_return_after_flushing_fine(
         [(loan_id, "returned", str(date.today()))],
         [(loan_id, amount)],
     )
+
+
+async def test_same_member_concurrent_borrow_and_reborrow_after_return(
+    client, db_session, member, auth_headers
+):
+    book, _ = await book_and_copy(db_session, quantity=2)
+    await db_session.commit()
+    headers = auth_headers(member)
+    payload = {"book_id": book.id}
+    outcomes = await asyncio.gather(
+        client.post(URL, json=payload, headers=headers),
+        client.post(URL, json=payload, headers=headers),
+    )
+    created, duplicate = sorted(outcomes, key=lambda response: response.status_code)
+    assert created.status_code == 201
+    problem(duplicate, 409, "duplicate_open_loan")
+    returned = await client.post(f"{URL}/{created.json()['id']}/return", headers=headers)
+    assert returned.status_code == 200
+    reborrow = await client.post(URL, json=payload, headers=headers)
+    assert reborrow.status_code == 201
+    assert reborrow.json()["id"] != created.json()["id"]
+
+
+async def test_circulation_openapi_documents_problem_responses(client):
+    response = await client.get("/openapi.json")
+    assert response.status_code == 200
+    paths = response.json()["paths"]
+    for template, method, status in [
+        (URL, "post", "422"),
+        (f"{URL}/{{loan_id}}", "get", "403"),
+        (f"{URL}/{{loan_id}}/return", "post", "422"),
+        ("/api/v1/reservations", "post", "409"),
+        ("/api/v1/fines/{fine_id}", "get", "404"),
+        ("/api/v1/fines/{fine_id}/pay", "post", "409"),
+        ("/api/v1/fines/{fine_id}/waive", "post", "403"),
+    ]:
+        content = paths[template][method]["responses"][status]["content"]
+        assert set(content) == {"application/problem+json"}
+        assert "code" in content["application/problem+json"]["schema"]["required"]

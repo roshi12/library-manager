@@ -86,6 +86,7 @@ def loans() -> LoanService:
 
     service.members.get.return_value = member()
     service.loans.has_overdue_for_member.return_value = False
+    service.loans.has_open_for_title.return_value = False
     service.fines.count_unpaid_for_member.return_value = 0
     service.loans.count_active_for_member.return_value = 0
     service.books.get_detailed.return_value = Book(id=BOOK_ID, title="Rayuela")
