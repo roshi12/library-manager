@@ -176,7 +176,7 @@ async def test_expired_holds_are_marked_expired(service):
     [
         (LoanStatus.RETURNED, None),
         (LoanStatus.ACTIVE, date(2026, 1, 1)),
-	(LoanStatus.RETURNED, date(2026, 1, 1)),
+        (LoanStatus.RETURNED, date(2026, 1, 1)),
     ],
     ids=["status_is_returned", "return_date_is_set", "both"],
 )
