@@ -22,6 +22,21 @@ jobs:
     name: Business rule coverage (100%)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: library_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d library_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - uses: actions/checkout@v7
 
@@ -103,10 +118,75 @@ jobs:
           path: tests/mutation/results/
           if-no-files-found: warn
 
+  e2e:
+    name: Use cases (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            tests/team/e2e/package-lock.json
+
+      - name: Start the database and the API
+        run: docker compose up -d --build --wait
+
+      - name: Load the demo data
+        run: docker compose exec -T api python -m scripts.seed
+
+      - name: Install the web interface
+        run: npm ci
+        working-directory: frontend
+
+      - name: Install Playwright and its browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+        working-directory: tests/team/e2e
+
+      # Playwright starts the web interface itself.
+      - name: Use case tests
+        run: npx playwright test
+        working-directory: tests/team/e2e
+
+      - name: Show the API log when something failed
+        if: failure()
+        run: docker compose logs api
+
+      - name: Keep the Playwright report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            tests/team/e2e/playwright-report/
+            tests/team/e2e/test-results/
+          if-no-files-found: warn
+
   sonarqube:
     name: SonarQube quality gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: library_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d library_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     env:
       # A temporary server that exists only while this job runs.
       SONAR_HOST_URL: http://localhost:9000
