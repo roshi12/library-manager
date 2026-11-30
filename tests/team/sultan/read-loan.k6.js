@@ -52,6 +52,8 @@ export default function ({ token, loan }) {
 }
 
 export function handleSummary(data) {
+  // k6 exposes setup_data, which contains the synthetic bearer token.
+  delete data.setup_data;
   return {
     stdout: JSON.stringify(data, null, 2) + '\n',
     ...(__ENV.SUMMARY ? { [__ENV.SUMMARY]: JSON.stringify(data, null, 2) } : {}),

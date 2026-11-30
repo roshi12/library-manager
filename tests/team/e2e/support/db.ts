@@ -14,9 +14,16 @@ export function makeOverdue(loanId: number, daysLate: number): void {
   const sql =
     `UPDATE loans SET loan_date = CURRENT_DATE - ${LOAN_PERIOD_DAYS + daysLate}, ` +
     `due_date = CURRENT_DATE - ${daysLate} WHERE id = ${loanId}`
+  const fixtureContainer = process.env.SQE_E2E_FIXTURE_CONTAINER
+  if (fixtureContainer && !/^sqe-area3-[a-z0-9-]+$/.test(fixtureContainer)) {
+    throw new Error('Use a disposable sqe-area3 fixture container.')
+  }
+  const dockerArgs = fixtureContainer
+    ? ['exec', fixtureContainer]
+    : ['compose', 'exec', '-T', 'db']
   const output = execFileSync(
     'docker',
-    ['compose', 'exec', '-T', 'db', 'psql', '-U', 'postgres', '-d', 'library',
+    [...dockerArgs, 'psql', '-U', 'postgres', '-d', fixtureContainer ? 'team_area3' : 'library',
       '-v', 'ON_ERROR_STOP=1', '-c', sql],
     { cwd: PROJECT_ROOT, encoding: 'utf8' },
   )

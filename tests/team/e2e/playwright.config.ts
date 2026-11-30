@@ -13,6 +13,7 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     baseURL: 'http://localhost:5173',
+    launchOptions: { executablePath: process.env.CHROME_BIN },
     // A screenshot of the final screen of every test, kept as evidence.
     screenshot: 'on',
     trace: 'retain-on-failure',
