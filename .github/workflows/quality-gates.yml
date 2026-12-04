@@ -1,7 +1,7 @@
 # Team quality gates. Any failed step fails its job: nothing here uses
 # continue-on-error or "|| true". Thresholds are explained in docs/quality-gates.md.
 #
-# The three jobs do not depend on each other on purpose. GitHub counts a skipped
+# The jobs do not depend on each other on purpose. GitHub counts a skipped
 # job as passed, so a "needs:" chain could let a failed pull request be merged.
 name: Quality gates
 
@@ -101,6 +101,56 @@ jobs:
         with:
           name: mutation-results
           path: tests/mutation/results/
+          if-no-files-found: warn
+
+  e2e:
+    name: Use cases (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            tests/team/e2e/package-lock.json
+
+      - name: Start the database and the API
+        run: docker compose up -d --build --wait
+
+      - name: Load the demo data
+        run: docker compose exec -T api python -m scripts.seed
+
+      - name: Install the web interface
+        run: npm ci
+        working-directory: frontend
+
+      - name: Install Playwright and its browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+        working-directory: tests/team/e2e
+
+      # Playwright starts the web interface itself.
+      - name: Use case tests
+        run: npx playwright test
+        working-directory: tests/team/e2e
+
+      - name: Show the API log when something failed
+        if: failure()
+        run: docker compose logs api
+
+      - name: Keep the Playwright report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            tests/team/e2e/playwright-report/
+            tests/team/e2e/test-results/
           if-no-files-found: warn
 
   sonarqube:
